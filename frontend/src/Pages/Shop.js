@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
+import API_BASE from '../config';
 import { useLocation } from 'react-router-dom';
 import { useCart } from '../CartContext';
 import './Shop.css';
@@ -22,7 +23,7 @@ const Shop = () => {
     ).get('category');
 
     useEffect(() => {
-        axios.get('http://localhost:5000/products')
+        axios.get(`${API_BASE}/products`)
             .then(res => setProducts(res.data))
             .catch(err => console.log('Product error:', err))
             .finally(() => setLoading(false));

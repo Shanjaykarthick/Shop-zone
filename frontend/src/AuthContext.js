@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import axios from 'axios';
 
-const API_BASE = 'http://localhost:5000';
+import API_BASE from './config';
 const AuthContext = createContext(null);
 
 export const useAuth = () => useContext(AuthContext);

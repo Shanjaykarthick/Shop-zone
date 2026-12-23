@@ -4,9 +4,8 @@ import axios from 'axios';
 import { FiArrowLeft, FiCheckCircle } from 'react-icons/fi';
 import { useCart } from '../CartContext';
 import { useAuth } from '../AuthContext';
+import API_BASE from '../config';
 import './PlaceOrder.css';
-
-const API_BASE = 'http://localhost:5000';
 
 const PlaceOrder = () => {
     const { cart, total, itemCount, clearCart } = useCart();

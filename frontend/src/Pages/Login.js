@@ -3,9 +3,8 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { FiMail, FiLock, FiUser, FiPhone, FiEye, FiEyeOff, FiLogOut, FiPackage } from 'react-icons/fi';
 import { useAuth } from '../AuthContext';
+import API_BASE from '../config';
 import './Login.css';
-
-const API_BASE = 'http://localhost:5000';
 
 const Login = () => {
     const { user, token, isAuthenticated, login, register, logout } = useAuth();

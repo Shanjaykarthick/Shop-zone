@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
+import API_BASE from '../config';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../CartContext';
 import './Home.css';
@@ -11,7 +12,7 @@ function Home() {
     const navigate = useNavigate();
 
     useEffect(() => {
-        axios.get('http://localhost:5000/products')
+        axios.get(`${API_BASE}/products`)
             .then(res => setProducts(res.data))
             .catch(err => console.log('Product error:', err))
             .finally(() => setLoading(false));

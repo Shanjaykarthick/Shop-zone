@@ -10,7 +10,13 @@ const User = require('./models/User');
 
 dotenv.config();
 
-dns.setServers(['8.8.8.8', '1.1.1.1']);
+if (!process.env.RENDER) {
+    try {
+        dns.setServers(['8.8.8.8', '1.1.1.1']);
+    } catch (err) {
+        console.warn('Could not set custom DNS servers:', err.message);
+    }
+}
 
 const app = express();
 
@@ -87,13 +93,17 @@ const sanitizeUser = (user) => ({
     createdAt: user.createdAt
 });
 
-mongoose.connect(process.env.MONGO_URI)
-    .then(() => {
-        console.log('Connected to MongoDB');
-    })
-    .catch(err => {
-        console.log('MongoDB Error:', err);
-    });
+if (!process.env.MONGO_URI) {
+    console.error('MONGO_URI is not set in environment variables');
+} else {
+    mongoose.connect(process.env.MONGO_URI)
+        .then(() => {
+            console.log('Connected to MongoDB');
+        })
+        .catch(err => {
+            console.log('MongoDB Error:', err);
+        });
+}
 
 
 const ProductSchema = new mongoose.Schema({
@@ -414,6 +424,6 @@ app.get('/orders/my', async (req, res) => {
 
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => {
+app.listen(PORT, '0.0.0.0', () => {
     console.log(`Server running on port ${PORT}`);
 });

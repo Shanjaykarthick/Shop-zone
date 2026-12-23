@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import TextField from '@mui/material/TextField';
 import Button from '@mui/material/Button';
 import axios from 'axios';
+import API_BASE from './config';
 import './AddProduct.css';
 const AddProduct = () => {
 
@@ -29,7 +30,7 @@ const AddProduct = () => {
     const handleSubmit = async () => {
         try {
             const response = await axios.post(
-                'http://localhost:5000/products',
+                `${API_BASE}/products`,
                 Product
             );
 

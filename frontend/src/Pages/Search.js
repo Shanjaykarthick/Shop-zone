@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
+import API_BASE from '../config';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useCart } from '../CartContext';
 import './Search.css';
@@ -20,7 +21,7 @@ function Search() {
     }, [location.search]);
 
     useEffect(() => {
-        axios.get('http://localhost:5000/products')
+        axios.get(`${API_BASE}/products`)
             .then(res => setProducts(res.data))
             .catch(err => console.log('Search error:', err))
             .finally(() => setLoading(false));

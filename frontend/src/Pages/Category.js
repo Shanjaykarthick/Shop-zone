@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
+import API_BASE from '../config';
 import { useNavigate } from 'react-router-dom';
 import './Category.css';
 
@@ -19,7 +20,7 @@ function Category() {
         const fetchProducts = async () => {
             try {
                 const response = await axios.get(
-                    'http://localhost:5000/products'
+                    `${API_BASE}/products`
                 );
 
                 setProducts(response.data);
