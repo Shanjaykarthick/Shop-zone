@@ -1,0 +1,233 @@
+import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import axios from 'axios';
+import { FiArrowLeft, FiCheckCircle } from 'react-icons/fi';
+import { useCart } from '../CartContext';
+import { useAuth } from '../AuthContext';
+import './PlaceOrder.css';
+
+const API_BASE = 'http://localhost:5000';
+
+const PlaceOrder = () => {
+    const { cart, total, itemCount, clearCart } = useCart();
+    const { user, token } = useAuth();
+
+    const [form, setForm] = useState({
+        name: '',
+        phone: '',
+        address: ''
+    });
+    const [paymentMethod, setPaymentMethod] = useState('Cash on Delivery');
+    const [error, setError] = useState('');
+    const [loading, setLoading] = useState(false);
+    const [placedOrder, setPlacedOrder] = useState(false);
+
+    useEffect(() => {
+        if (user) {
+            setForm(prev => ({
+                ...prev,
+                name: prev.name || user.name || '',
+                phone: prev.phone || user.phone || ''
+            }));
+        }
+    }, [user]);
+
+    const handleChange = (e) => {
+        setForm(prev => ({ ...prev, [e.target.name]: e.target.value }));
+        if (error) setError('');
+    };
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        setError('');
+
+        if (cart.length === 0) {
+            setError('Your cart is empty.');
+            return;
+        }
+
+        if (!form.name.trim() || !form.phone.trim() || !form.address.trim()) {
+            setError('Please enter your name, mobile number, and delivery address.');
+            return;
+        }
+
+        if (!/^[6-9]\d{9}$/.test(form.phone.trim())) {
+            setError('Please enter a valid 10-digit mobile number.');
+            return;
+        }
+
+        try {
+            setLoading(true);
+            const headers = token ? { Authorization: `Bearer ${token}` } : {};
+            await axios.post(
+                `${API_BASE}/orders`,
+                {
+                    customer: {
+                        name: form.name.trim(),
+                        phone: form.phone.trim(),
+                        address: form.address.trim()
+                    },
+                    paymentMethod,
+                    items: cart.map(item => ({
+                        productId: item._id,
+                        productname: item.productname || item.name,
+                        price: Number(item.pricediscounted || item.price || item.Price),
+                        quantity: item.quantity
+                    }))
+                },
+                { headers }
+            );
+
+            clearCart();
+            setPlacedOrder(true);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        } catch (err) {
+            setError(err.response?.data?.message || 'Unable to place order. Please try again.');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    if (placedOrder) {
+        return (
+            <div className="place-order-page">
+                <div className="order-success-card">
+                    <div className="success-icon-wrap">
+                        <FiCheckCircle />
+                    </div>
+                    <h1>Order Placed Successfully!</h1>
+                    <p className="success-subtitle">
+                        Thank you for shopping with Shopping Zone.
+                    </p>
+
+                    <Link to="/shop" className="btn-primary">
+                        Continue Shopping
+                    </Link>
+                </div>
+            </div>
+        );
+    }
+
+    if (cart.length === 0) {
+        return (
+            <div className="place-order-page">
+                <div className="order-success-card">
+                    <h2>Your Cart is Empty</h2>
+                    <p className="success-subtitle">
+                        Add products to your cart before placing an order.
+                    </p>
+                    <Link to="/shop" className="btn-primary">
+                        Go to Shop
+                    </Link>
+                </div>
+            </div>
+        );
+    }
+
+    return (
+        <div className="place-order-page">
+            <Link to="/cart" className="back-link">
+                <FiArrowLeft /> Back to Cart
+            </Link>
+            <h1 className="simple-checkout-title">Place Order</h1>
+
+            <div className="checkout-grid">
+                <form className="checkout-form-card" onSubmit={handleSubmit} noValidate>
+                    {error && <div className="checkout-error">{error}</div>}
+
+                    <div className="form-field">
+                        <label htmlFor="po-name">Full Name</label>
+                        <input
+                            id="po-name"
+                            name="name"
+                            placeholder="Enter your name"
+                            value={form.name}
+                            onChange={handleChange}
+                            required
+                        />
+                    </div>
+
+                    <div className="form-field">
+                        <label htmlFor="po-phone">Mobile Number</label>
+                        <input
+                            id="po-phone"
+                            name="phone"
+                            type="tel"
+                            maxLength={10}
+                            placeholder="10-digit mobile number"
+                            value={form.phone}
+                            onChange={handleChange}
+                            required
+                        />
+                    </div>
+
+                    <div className="form-field">
+                        <label htmlFor="po-address">Delivery Address</label>
+                        <textarea
+                            id="po-address"
+                            name="address"
+                            rows={3}
+                            placeholder="Enter your full delivery address"
+                            value={form.address}
+                            onChange={handleChange}
+                            required
+                        />
+                    </div>
+
+                    <div className="form-field">
+                        <label htmlFor="po-payment">Payment Method</label>
+                        <select
+                            id="po-payment"
+                            value={paymentMethod}
+                            onChange={(e) => setPaymentMethod(e.target.value)}
+                        >
+                            <option value="Cash on Delivery">Cash on Delivery</option>
+                            <option value="UPI">UPI</option>
+                            <option value="Credit / Debit Card">Credit / Debit Card</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" className="place-order-submit" disabled={loading}>
+                        {loading ? 'Placing Order...' : `Place Order • ₹${total}`}
+                    </button>
+                </form>
+
+                <aside className="order-summary-card">
+                    <h2>Order Summary ({itemCount})</h2>
+
+                    <div className="summary-items-list">
+                        {cart.map(item => {
+                            const price = Number(item.pricediscounted || item.price || item.Price);
+                            return (
+                                <div className="summary-item" key={item._id}>
+                                    <img
+                                        src={item.image}
+                                        alt={item.productname || item.name}
+                                    />
+                                    <div className="summary-item-info">
+                                        <h4>{item.productname || item.name}</h4>
+                                        <span>Qty: {item.quantity} × ₹{price}</span>
+                                    </div>
+                                    <strong>₹{price * item.quantity}</strong>
+                                </div>
+                            );
+                        })}
+                    </div>
+
+                    <div className="summary-breakdown">
+                        <div className="breakdown-row">
+                            <span>Shipping</span>
+                            <span className="free-tag">FREE</span>
+                        </div>
+                        <div className="breakdown-row grand-total">
+                            <span>Total</span>
+                            <span>₹{total}</span>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    );
+};
+
+export default PlaceOrder;

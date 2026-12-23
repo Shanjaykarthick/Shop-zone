@@ -1,0 +1,116 @@
+.category-page {
+    width: 92%;
+    max-width: var(--container-max);
+    margin: 42px auto;
+}
+
+.category-page > h1 {
+    text-align: center;
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -0.6px;
+    color: var(--primary);
+    margin: 0 0 8px;
+}
+
+.category-page > p {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 15.5px;
+    margin: 0;
+}
+
+.category-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 22px;
+    margin-top: 34px;
+}
+
+.category-card {
+    text-align: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 22px 18px;
+    cursor: pointer;
+    box-shadow: var(--shadow-xs);
+    display: flex;
+    flex-direction: column;
+    transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+}
+
+.category-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--border-strong);
+}
+
+.category-card img {
+    width: 100%;
+    height: 185px;
+    object-fit: contain;
+    background: var(--bg);
+    border-radius: var(--radius-md);
+    padding: 12px;
+    margin-bottom: 14px;
+    transition: transform 0.3s ease;
+}
+
+.category-card:hover img {
+    transform: scale(1.05);
+}
+
+.category-card h2 {
+    margin: 0 0 6px;
+    font-size: 19px;
+    color: var(--primary);
+    text-transform: capitalize;
+}
+
+.category-card p {
+    margin: 0 0 16px;
+    color: var(--text-muted);
+    font-size: 13.5px;
+    font-weight: 600;
+}
+
+.category-card button {
+    margin-top: auto;
+    background: var(--primary);
+    color: #ffffff;
+    border: none;
+    border-radius: var(--radius-md);
+    padding: 11px 18px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background var(--transition);
+}
+
+.category-card:hover button {
+    background: var(--accent);
+}
+
+@media (max-width: 1024px) {
+    .category-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .category-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+    }
+
+    .category-card img {
+        height: 135px;
+    }
+}
+
+@media (max-width: 420px) {
+    .category-grid {
+        grid-template-columns: 1fr;
+    }
+}

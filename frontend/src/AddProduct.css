@@ -1,0 +1,86 @@
+.product-container {
+    width: 92%;
+    max-width: 960px;
+    margin: 42px auto;
+    padding: 36px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+}
+
+.product-container h2 {
+    text-align: center;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: var(--primary);
+    margin: 0 0 28px;
+}
+
+.text {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.text .MuiTextField-root {
+    width: 100%;
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+}
+
+.text .MuiOutlinedInput-root {
+    border-radius: var(--radius-sm);
+}
+
+.text .MuiOutlinedInput-root.Mui-focused fieldset {
+    border-color: var(--accent);
+    border-width: 2px;
+}
+
+.product-submit {
+    display: flex;
+    justify-content: center;
+    margin-top: 28px;
+}
+
+.product-submit .MuiButton-root {
+    width: 240px;
+    padding: 13px 24px;
+    background-color: var(--primary);
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+    border-radius: var(--radius-md);
+    text-transform: none;
+    box-shadow: var(--shadow-sm);
+    transition: background var(--transition), transform var(--transition);
+}
+
+.product-submit .MuiButton-root:hover {
+    background-color: var(--accent);
+    transform: translateY(-1px);
+}
+
+@media (max-width: 640px) {
+    .product-container {
+        width: 94%;
+        padding: 24px 18px;
+        margin: 24px auto;
+    }
+
+    .text {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .product-container h2 {
+        font-size: 23px;
+    }
+
+    .product-submit .MuiButton-root {
+        width: 100%;
+    }
+}
