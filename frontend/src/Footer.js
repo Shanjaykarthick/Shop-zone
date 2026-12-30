@@ -74,6 +74,7 @@ const Footer = () => {
                     <div className="footer-col">
                         <h3>Customer Service</h3>
                         <ul>
+                            <li><Link to="/track-order">Track Order</Link></li>
                             <li><Link to="/cart">Shopping Cart</Link></li>
                             <li><Link to="/place-order">Checkout</Link></li>
                             <li><Link to="/login">My Account</Link></li>

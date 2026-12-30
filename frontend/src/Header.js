@@ -46,6 +46,9 @@ const Header = () => {
                     <NavLink to="/category" className={({ isActive }) => isActive ? 'active' : ''}>
                         Category
                     </NavLink>
+                    <NavLink to="/track-order" className={({ isActive }) => isActive ? 'active' : ''}>
+                        Track Order
+                    </NavLink>
                 </nav>
 
                 <div className="icons">

@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
-import API_BASE from '../config';
 import { Link, useNavigate } from 'react-router-dom';
+import { FiArrowRight, FiShoppingBag } from 'react-icons/fi';
+import API_BASE from '../config';
 import { useCart } from '../CartContext';
 import './Home.css';
 
@@ -29,11 +30,18 @@ function Home() {
 
     return (
         <div className="home-page">
-
             <section className="hero">
+                <span className="hero-badge">New Arrivals • Best Deals</span>
                 <h1>Welcome to Shopping Zone</h1>
-                <p>Discover amazing products at the best prices.</p>
-                <Link to="/shop" className="shop-now">Shop Now</Link>
+                <p>Discover quality products at unbeatable prices with free shipping and easy exchange.</p>
+                <div className="hero-actions">
+                    <Link to="/shop" className="shop-now">
+                        Shop Now <FiArrowRight />
+                    </Link>
+                    <Link to="/category" className="hero-secondary-btn">
+                        Explore Categories
+                    </Link>
+                </div>
             </section>
 
             <section className="home-section">
@@ -52,9 +60,13 @@ function Home() {
                             )}
                         >
                             {getCategoryImage(category) ? (
-                                <img src={getCategoryImage(category)} alt={category} />
+                                <div className="home-category-img-wrap">
+                                    <img src={getCategoryImage(category)} alt={category} />
+                                </div>
                             ) : (
-                                <div className="category-placeholder">🛍️</div>
+                                <div className="category-placeholder">
+                                    <FiShoppingBag />
+                                </div>
                             )}
                             <h3>{category}</h3>
                         </div>
@@ -69,39 +81,50 @@ function Home() {
                 </div>
 
                 {loading ? (
-                    <p>Loading products...</p>
+                    <p className="loading">Loading products...</p>
                 ) : products.length === 0 ? (
-                    <p>No products available. Please add products.</p>
+                    <p className="home-empty">No products available. Please add products.</p>
                 ) : (
                     <div className="home-product-grid">
-                        {products.slice(0, 8).map(item => (
-                            <div className="home-product-card" key={item._id}>
-                                <img src={item.image} alt={item.productname} />
+                        {products.slice(0, 8).map(item => {
+                            const hasDiscount =
+                                item.pricediscounted &&
+                                Number(item.price) > Number(item.pricediscounted);
+                            const discountPct = hasDiscount
+                                ? Math.round(((Number(item.price) - Number(item.pricediscounted)) / Number(item.price)) * 100)
+                                : 0;
 
-                                <div className="home-product-info">
-                                    <p className="product-category">{item.category}</p>
-                                    <h3>{item.productname}</h3>
-
-                                    <p className="home-price">
-                                        ₹{item.pricediscounted || item.price}
-                                        {item.pricediscounted && Number(item.price) > Number(item.pricediscounted) && (
-                                            <del> ₹{item.price}</del>
+                            return (
+                                <div className="home-product-card" key={item._id}>
+                                    <div className="home-product-img-wrap">
+                                        {discountPct > 0 && (
+                                            <span className="home-discount-badge">{discountPct}% OFF</span>
                                         )}
-                                    </p>
+                                        <img src={item.image} alt={item.productname} />
+                                    </div>
 
-                                    <button
-                                        disabled={Number(item.stock) <= 0}
-                                        onClick={() => addToCart(item)}
-                                    >
-                                        {Number(item.stock) > 0 ? 'Add to Cart' : 'Out of Stock'}
-                                    </button>
+                                    <div className="home-product-info">
+                                        <p className="product-category">{item.category}</p>
+                                        <h3>{item.productname}</h3>
+
+                                        <p className="home-price">
+                                            ₹{item.pricediscounted || item.price}
+                                            {hasDiscount && <del>₹{item.price}</del>}
+                                        </p>
+
+                                        <button
+                                            disabled={Number(item.stock) <= 0}
+                                            onClick={() => addToCart(item)}
+                                        >
+                                            {Number(item.stock) > 0 ? 'Add to Cart' : 'Out of Stock'}
+                                        </button>
+                                    </div>
                                 </div>
-                            </div>
-                        ))}
+                            );
+                        })}
                     </div>
                 )}
             </section>
-
         </div>
     );
 }

@@ -8,6 +8,7 @@ import Home from './Pages/Home';
 import Category from './Pages/Category';
 import Cart from './Cart';
 import AddProduct from './AddProduct';
+import TrackOrder from './Pages/TrackOrder';
 import Search from './Pages/Search';
 import Favourite from './Pages/Favourite';
 import Login from './Pages/Login';
@@ -30,6 +31,7 @@ const App = () => {
               <Route path="/add-product" element={<AddProduct />} />
               <Route path="/cart" element={<Cart />} />
               <Route path="/place-order" element={<PlaceOrder />} />
+              <Route path="/track-order" element={<TrackOrder />} />
               <Route path="/search" element={<Search />} />
               <Route path="/favourite" element={<Favourite />} />
               <Route path="/login" element={<Login />} />

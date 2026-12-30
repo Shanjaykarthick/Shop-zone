@@ -1,15 +1,16 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import { FiArrowLeft, FiCheckCircle } from 'react-icons/fi';
+import { FiArrowLeft, FiCheckCircle, FiCopy, FiTruck, FiShield } from 'react-icons/fi';
 import { useCart } from '../CartContext';
 import { useAuth } from '../AuthContext';
 import API_BASE from '../config';
 import './PlaceOrder.css';
 
 const PlaceOrder = () => {
-    const { cart, total, itemCount, clearCart } = useCart();
+    const { cart, total, mrpTotal, savings, itemCount, clearCart, showToast } = useCart();
     const { user, token } = useAuth();
+    const navigate = useNavigate();
 
     const [form, setForm] = useState({
         name: '',
@@ -19,7 +20,8 @@ const PlaceOrder = () => {
     const [paymentMethod, setPaymentMethod] = useState('Cash on Delivery');
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
-    const [placedOrder, setPlacedOrder] = useState(false);
+    const [placedOrder, setPlacedOrder] = useState(null);
+    const [copied, setCopied] = useState(false);
 
     useEffect(() => {
         if (user) {
@@ -34,6 +36,17 @@ const PlaceOrder = () => {
     const handleChange = (e) => {
         setForm(prev => ({ ...prev, [e.target.name]: e.target.value }));
         if (error) setError('');
+    };
+
+    const handleCopyOrderId = () => {
+        if (!placedOrder?.orderId) return;
+        navigator.clipboard?.writeText(placedOrder.orderId).then(() => {
+            setCopied(true);
+            showToast('Order ID copied!', 'info');
+            setTimeout(() => setCopied(false), 2000);
+        }).catch(() => {
+            showToast('Unable to copy Order ID', 'error');
+        });
     };
 
     const handleSubmit = async (e) => {
@@ -58,7 +71,7 @@ const PlaceOrder = () => {
         try {
             setLoading(true);
             const headers = token ? { Authorization: `Bearer ${token}` } : {};
-            await axios.post(
+            const response = await axios.post(
                 `${API_BASE}/orders`,
                 {
                     customer: {
@@ -78,10 +91,17 @@ const PlaceOrder = () => {
             );
 
             clearCart();
-            setPlacedOrder(true);
+            setPlacedOrder({
+                orderId: response.data.trackingId,
+                totalAmount: response.data.order?.totalAmount ?? total,
+                paymentMethod: response.data.order?.paymentMethod ?? paymentMethod
+            });
+            showToast('Order placed successfully!', 'success');
             window.scrollTo({ top: 0, behavior: 'smooth' });
         } catch (err) {
-            setError(err.response?.data?.message || 'Unable to place order. Please try again.');
+            const msg = err.response?.data?.message || 'Unable to place order. Please try again.';
+            setError(msg);
+            showToast(msg, 'error');
         } finally {
             setLoading(false);
         }
@@ -96,12 +116,44 @@ const PlaceOrder = () => {
                     </div>
                     <h1>Order Placed Successfully!</h1>
                     <p className="success-subtitle">
-                        Thank you for shopping with Shopping Zone.
+                        Thank you for shopping with Shopping Zone. Save your Order ID to track your delivery.
                     </p>
 
-                    <Link to="/shop" className="btn-primary">
-                        Continue Shopping
-                    </Link>
+                    <div className="order-id-box">
+                        <span>Order ID</span>
+                        <div className="order-id-row">
+                            <strong>{placedOrder.orderId}</strong>
+                            <button type="button" onClick={handleCopyOrderId}>
+                                <FiCopy /> {copied ? 'Copied!' : 'Copy'}
+                            </button>
+                        </div>
+                    </div>
+
+                    <div className="success-summary">
+                        <div className="success-summary-row">
+                            <span>Payment</span>
+                            <strong>{placedOrder.paymentMethod}</strong>
+                        </div>
+                        <div className="success-summary-row total-row">
+                            <span>Total</span>
+                            <strong>₹{placedOrder.totalAmount}</strong>
+                        </div>
+                    </div>
+
+                    <div className="success-actions">
+                        <button
+                            type="button"
+                            className="btn-primary"
+                            onClick={() => navigate('/track-order', {
+                                state: { trackingId: placedOrder.orderId }
+                            })}
+                        >
+                            <FiTruck /> Track Order
+                        </button>
+                        <Link to="/shop" className="btn-secondary">
+                            Continue Shopping
+                        </Link>
+                    </div>
                 </div>
             </div>
         );
@@ -128,7 +180,10 @@ const PlaceOrder = () => {
             <Link to="/cart" className="back-link">
                 <FiArrowLeft /> Back to Cart
             </Link>
-            <h1 className="simple-checkout-title">Place Order</h1>
+            <div className="checkout-heading">
+                <h1>Place Order</h1>
+                <p>Enter your delivery details below to complete your order.</p>
+            </div>
 
             <div className="checkout-grid">
                 <form className="checkout-form-card" onSubmit={handleSubmit} noValidate>
@@ -215,6 +270,16 @@ const PlaceOrder = () => {
 
                     <div className="summary-breakdown">
                         <div className="breakdown-row">
+                            <span>Subtotal</span>
+                            <span>₹{mrpTotal}</span>
+                        </div>
+                        {savings > 0 && (
+                            <div className="breakdown-row savings">
+                                <span>Savings</span>
+                                <span>−₹{savings}</span>
+                            </div>
+                        )}
+                        <div className="breakdown-row">
                             <span>Shipping</span>
                             <span className="free-tag">FREE</span>
                         </div>
@@ -222,6 +287,11 @@ const PlaceOrder = () => {
                             <span>Total</span>
                             <span>₹{total}</span>
                         </div>
+                    </div>
+
+                    <div className="checkout-trust-note">
+                        <FiShield />
+                        <span>Safe checkout • Easy 7-day exchange</span>
                     </div>
                 </aside>
             </div>

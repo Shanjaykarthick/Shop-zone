@@ -1,9 +1,9 @@
 .shop-layout {
     width: 92%;
     max-width: 1380px;
-    margin: 34px auto;
+    margin: 36px auto;
     display: grid;
-    grid-template-columns: 260px 1fr;
+    grid-template-columns: 265px 1fr;
     gap: 28px;
     align-items: start;
 }
@@ -15,13 +15,14 @@
     border-radius: var(--radius-lg);
     background: var(--surface);
     position: sticky;
-    top: 94px;
-    box-shadow: var(--shadow-xs);
+    top: 96px;
+    box-shadow: var(--shadow-sm);
 }
 
 .filter-sidebar h2 {
     margin: 0 0 8px;
     font-size: 19px;
+    font-weight: 800;
     color: var(--primary);
     letter-spacing: -0.3px;
 }
@@ -36,9 +37,9 @@
 }
 
 .filter-group h3 {
-    font-size: 13px;
+    font-size: 12px;
     text-transform: uppercase;
-    letter-spacing: 0.7px;
+    letter-spacing: 0.8px;
     color: var(--text-muted);
     margin: 0 0 12px;
 }
@@ -112,15 +113,16 @@
     gap: 16px;
     margin-bottom: 24px;
     background: var(--surface);
-    padding: 18px 22px;
+    padding: 20px 24px;
     border-radius: var(--radius-lg);
     border: 1px solid var(--border);
-    box-shadow: var(--shadow-xs);
+    box-shadow: var(--shadow-sm);
 }
 
 .shop-top h1 {
     margin: 0 0 4px;
-    font-size: 26px;
+    font-size: 27px;
+    font-weight: 800;
     letter-spacing: -0.5px;
     color: var(--primary);
     text-transform: capitalize;
@@ -142,16 +144,18 @@
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
+    transition: border-color var(--transition), box-shadow var(--transition);
 }
 
 .shop-top select:focus {
     outline: none;
     border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.1);
 }
 
 .empty-message {
     text-align: center;
-    padding: 70px 20px;
+    padding: 72px 20px;
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
@@ -190,7 +194,7 @@
 
 .product-image img {
     width: 100%;
-    height: 220px;
+    height: 225px;
     object-fit: contain;
     padding: 18px;
     transition: transform 0.3s ease;
@@ -241,10 +245,10 @@
 
 .product-details h3 {
     margin: 0 0 8px;
-    font-size: 16px;
+    font-size: 15.5px;
     font-weight: 700;
     color: var(--primary);
-    line-height: 1.35;
+    line-height: 1.38;
 }
 
 .product-rating {
@@ -278,7 +282,7 @@
 .original-price {
     color: var(--text-muted);
     text-decoration: line-through;
-    font-size: 14px;
+    font-size: 13.5px;
 }
 
 .stock {
@@ -314,7 +318,7 @@
 
 @media (max-width: 1024px) {
     .shop-layout {
-        grid-template-columns: 220px 1fr;
+        grid-template-columns: 225px 1fr;
     }
 
     .product-grid {

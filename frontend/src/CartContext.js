@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState, useRef, useCallback } from 'react';
+import { FiCheckCircle, FiAlertCircle, FiInfo, FiX } from 'react-icons/fi';
 
 const CartContext = createContext(null);
 
@@ -21,6 +22,28 @@ export const CartProvider = ({ children }) => {
         }
     });
 
+    const [toast, setToast] = useState(null);
+    const toastTimerRef = useRef(null);
+
+    const dismissToast = useCallback(() => {
+        if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+        setToast(null);
+    }, []);
+
+    const showToast = useCallback((message, type = 'success') => {
+        setToast({ message, type, id: Date.now() });
+        if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+        toastTimerRef.current = setTimeout(() => {
+            setToast(null);
+        }, 2800);
+    }, []);
+
+    useEffect(() => {
+        return () => {
+            if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+        };
+    }, []);
+
     useEffect(() => {
         localStorage.setItem('cart', JSON.stringify(cart));
     }, [cart]);
@@ -30,7 +53,10 @@ export const CartProvider = ({ children }) => {
     }, [favourites]);
 
     const addToCart = (product) => {
-        if (Number(product.stock) <= 0) return;
+        if (Number(product.stock) <= 0) {
+            showToast('This product is out of stock', 'error');
+            return;
+        }
 
         setCart(prevCart => {
             const existing = prevCart.find(item => item._id === product._id);
@@ -50,7 +76,7 @@ export const CartProvider = ({ children }) => {
         });
 
         const name = product.productname || product.name || 'Item';
-        alert(`${name} added to cart`);
+        showToast(`${name} added to cart`, 'success');
     };
 
     const increaseQuantity = (id) => {
@@ -78,6 +104,7 @@ export const CartProvider = ({ children }) => {
 
     const removeFromCart = (id) => {
         setCart(prevCart => prevCart.filter(item => item._id !== id));
+        showToast('Item removed from cart', 'info');
     };
 
     const clearCart = () => setCart([]);
@@ -89,7 +116,10 @@ export const CartProvider = ({ children }) => {
                 ? prev.filter(item => item._id !== product._id)
                 : [...prev, product]
         );
-        alert(exists ? 'Removed from favourites' : 'Saved to favourites');
+        showToast(
+            exists ? 'Removed from favourites' : 'Saved to favourites',
+            exists ? 'info' : 'success'
+        );
     };
 
     const isFavourite = (id) => {
@@ -111,6 +141,13 @@ export const CartProvider = ({ children }) => {
     const savings = Math.max(0, mrpTotal - total);
     const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
+    const ToastIcon =
+        toast?.type === 'error'
+            ? FiAlertCircle
+            : toast?.type === 'info'
+                ? FiInfo
+                : FiCheckCircle;
+
     return (
         <CartContext.Provider value={{
             cart,
@@ -125,9 +162,29 @@ export const CartProvider = ({ children }) => {
             itemCount,
             favourites,
             toggleFavourite,
-            isFavourite
+            isFavourite,
+            showToast
         }}>
             {children}
+            {toast && (
+                <div
+                    key={toast.id}
+                    className={`toast-banner ${toast.type}`}
+                    role="status"
+                    aria-live="polite"
+                >
+                    <span className="toast-icon"><ToastIcon /></span>
+                    <span className="toast-message">{toast.message}</span>
+                    <button
+                        type="button"
+                        className="toast-close"
+                        onClick={dismissToast}
+                        aria-label="Dismiss notification"
+                    >
+                        <FiX />
+                    </button>
+                </div>
+            )}
         </CartContext.Provider>
     );
 };

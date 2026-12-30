@@ -1,7 +1,7 @@
 .place-order-page {
     width: 92%;
-    max-width: 980px;
-    margin: 36px auto;
+    max-width: 1060px;
+    margin: 38px auto;
 }
 
 .back-link {
@@ -12,7 +12,7 @@
     font-weight: 600;
     color: var(--text-secondary);
     text-decoration: none;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
     transition: color var(--transition);
 }
 
@@ -20,17 +20,28 @@
     color: var(--accent);
 }
 
-.simple-checkout-title {
-    margin: 0 0 22px;
-    font-size: 28px;
-    letter-spacing: -0.5px;
+.checkout-heading {
+    margin-bottom: 24px;
+}
+
+.checkout-heading h1 {
+    margin: 0 0 6px;
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -0.6px;
     color: var(--primary);
+}
+
+.checkout-heading p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 15px;
 }
 
 .checkout-grid {
     display: grid;
     grid-template-columns: 1.35fr 1fr;
-    gap: 24px;
+    gap: 28px;
     align-items: start;
 }
 
@@ -39,7 +50,7 @@
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
-    padding: 26px;
+    padding: 30px;
     box-shadow: var(--shadow-sm);
 }
 
@@ -47,22 +58,22 @@
     background: var(--danger-soft);
     color: var(--danger);
     border: 1px solid #fecaca;
-    padding: 11px 14px;
+    padding: 12px 15px;
     border-radius: var(--radius-sm);
     font-size: 13.5px;
     font-weight: 600;
-    margin-bottom: 16px;
+    margin-bottom: 18px;
 }
 
 .form-field {
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    margin-bottom: 16px;
+    gap: 7px;
+    margin-bottom: 18px;
 }
 
 .form-field label {
-    font-size: 13px;
+    font-size: 13.5px;
     font-weight: 600;
     color: var(--text-secondary);
 }
@@ -71,9 +82,9 @@
 .form-field textarea,
 .form-field select {
     width: 100%;
-    padding: 11px 14px;
+    padding: 12px 14px;
     border: 1.5px solid var(--border);
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-md);
     font-size: 14.5px;
     color: var(--text);
     background: var(--bg);
@@ -82,7 +93,7 @@
 
 .form-field textarea {
     resize: vertical;
-    min-height: 86px;
+    min-height: 92px;
 }
 
 .form-field input:focus,
@@ -91,26 +102,28 @@
     outline: none;
     background: var(--surface);
     border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.1);
+    box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.1);
 }
 
 .place-order-submit {
     width: 100%;
-    margin-top: 6px;
-    padding: 14px 20px;
+    margin-top: 8px;
+    padding: 15px 22px;
     border: none;
     border-radius: var(--radius-md);
-    background: var(--primary);
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
     color: #ffffff;
     font-size: 15.5px;
     font-weight: 700;
     cursor: pointer;
-    transition: background var(--transition), transform var(--transition);
+    box-shadow: var(--shadow-sm);
+    transition: transform var(--transition), box-shadow var(--transition), background var(--transition);
 }
 
 .place-order-submit:hover:not(:disabled) {
-    background: var(--accent);
+    background: linear-gradient(135deg, #e11d48 0%, #be123c 100%);
     transform: translateY(-1px);
+    box-shadow: 0 10px 24px var(--accent-glow);
 }
 
 .place-order-submit:disabled {
@@ -119,19 +132,26 @@
 }
 
 /* Order Summary */
+.order-summary-card {
+    position: sticky;
+    top: 96px;
+}
+
 .order-summary-card h2 {
-    margin: 0 0 16px;
-    font-size: 18px;
+    margin: 0 0 18px;
+    font-size: 19px;
+    font-weight: 800;
     color: var(--primary);
 }
 
 .summary-items-list {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 13px;
     max-height: 300px;
     overflow-y: auto;
-    margin-bottom: 16px;
+    padding-right: 4px;
+    margin-bottom: 18px;
 }
 
 .summary-item {
@@ -141,8 +161,8 @@
 }
 
 .summary-item img {
-    width: 52px;
-    height: 52px;
+    width: 56px;
+    height: 56px;
     object-fit: contain;
     background: var(--bg);
     border: 1px solid var(--border);
@@ -191,6 +211,11 @@
     color: var(--text-secondary);
 }
 
+.breakdown-row.savings {
+    color: var(--success);
+    font-weight: 600;
+}
+
 .free-tag {
     color: var(--success);
     font-weight: 700;
@@ -199,69 +224,188 @@
 .breakdown-row.grand-total {
     border-top: 1px dashed var(--border-strong);
     padding-top: 12px;
-    font-size: 18px;
+    font-size: 19px;
     font-weight: 800;
     color: var(--primary);
 }
 
+.checkout-trust-note {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+    padding: 10px 12px;
+    background: var(--success-soft);
+    color: var(--success);
+    border-radius: var(--radius-sm);
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
 /* Confirmation Card */
 .order-success-card {
-    max-width: 460px;
-    margin: 48px auto;
+    max-width: 520px;
+    margin: 44px auto;
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
-    padding: 40px 32px;
+    padding: 44px 34px;
     text-align: center;
-    box-shadow: var(--shadow-md);
+    box-shadow: var(--shadow-lg);
 }
 
 .success-icon-wrap {
-    width: 66px;
-    height: 66px;
+    width: 72px;
+    height: 72px;
     border-radius: var(--radius-full);
     background: var(--success-soft);
     color: var(--success);
-    font-size: 36px;
+    font-size: 38px;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin: 0 auto 16px;
+    margin: 0 auto 18px;
 }
 
 .order-success-card h1,
 .order-success-card h2 {
     margin: 0 0 8px;
+    font-size: 26px;
+    letter-spacing: -0.4px;
     color: var(--primary);
 }
 
 .success-subtitle {
-    margin: 0 0 22px;
+    margin: 0 0 24px;
     color: var(--text-muted);
     font-size: 14.5px;
+    line-height: 1.55;
 }
 
-.btn-primary {
+.order-id-box {
+    background: var(--surface-alt);
+    border: 1.5px dashed var(--border-strong);
+    border-radius: var(--radius-md);
+    padding: 15px 18px;
+    margin-bottom: 20px;
+}
+
+.order-id-box span {
+    display: block;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.9px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+}
+
+.order-id-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.order-id-row strong {
+    font-size: 21px;
+    letter-spacing: 0.9px;
+    color: var(--primary);
+}
+
+.order-id-row button {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--primary);
+    padding: 6px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color var(--transition), color var(--transition);
+}
+
+.order-id-row button:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.success-summary {
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 0;
+    margin-bottom: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.success-summary-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14.5px;
+    color: var(--text-secondary);
+}
+
+.success-summary-row.total-row {
+    font-size: 17px;
+    color: var(--primary);
+}
+
+.success-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.btn-primary,
+.btn-secondary {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 12px 26px;
+    gap: 8px;
+    padding: 12px 24px;
     border-radius: var(--radius-md);
-    background: var(--primary);
-    color: #ffffff;
     font-size: 14.5px;
     font-weight: 700;
     text-decoration: none;
-    transition: background var(--transition);
+    cursor: pointer;
+    transition: all var(--transition);
+}
+
+.btn-primary {
+    border: none;
+    background: var(--primary);
+    color: #ffffff;
 }
 
 .btn-primary:hover {
     background: var(--accent);
+    transform: translateY(-1px);
+}
+
+.btn-secondary {
+    border: 1.5px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--primary);
+}
+
+.btn-secondary:hover {
+    border-color: var(--primary);
 }
 
 @media (max-width: 820px) {
     .checkout-grid {
         grid-template-columns: 1fr;
+    }
+
+    .order-summary-card {
+        position: static;
     }
 }
 
@@ -269,6 +413,6 @@
     .checkout-form-card,
     .order-summary-card,
     .order-success-card {
-        padding: 20px 16px;
+        padding: 22px 18px;
     }
 }

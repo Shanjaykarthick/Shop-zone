@@ -3,8 +3,10 @@ import TextField from '@mui/material/TextField';
 import Button from '@mui/material/Button';
 import axios from 'axios';
 import API_BASE from './config';
+import { useCart } from './CartContext';
 import './AddProduct.css';
 const AddProduct = () => {
+    const { showToast } = useCart();
 
     const [Product, setProduct] = useState({
         productname: sessionStorage.getItem("productname") || "",
@@ -34,7 +36,7 @@ const AddProduct = () => {
                 Product
             );
 
-            alert("Product added successfully!");
+            showToast("Product added successfully!", "success");
 
             console.log(response.data);
 
@@ -55,7 +57,7 @@ const AddProduct = () => {
 
         } catch (error) {
             console.log(error);
-            alert("Error adding product");
+            showToast(error.response?.data?.message || "Error adding product", "error");
         }
     };
 

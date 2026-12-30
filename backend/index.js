@@ -422,6 +422,27 @@ app.get('/orders/my', async (req, res) => {
     }
 });
 
+// Track Order
+app.get('/orders/track/:trackingId', async (req, res) => {
+    try {
+        const order = await Order.findOne({
+            trackingId: req.params.trackingId.trim().toUpperCase()
+        }).select('-customer.phone -customer.address');
+
+        if (!order) {
+            return res.status(404).json({
+                message: 'Order not found'
+            });
+        }
+
+        res.json(order);
+    } catch (error) {
+        res.status(500).json({
+            message: error.message
+        });
+    }
+});
+
 const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, '0.0.0.0', () => {

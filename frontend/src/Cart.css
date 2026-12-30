@@ -1,7 +1,7 @@
 .cart-container {
     width: 92%;
     max-width: 1200px;
-    margin: 38px auto;
+    margin: 40px auto;
 }
 
 .cart-header {
@@ -14,8 +14,9 @@
 
 .cart-header h1 {
     margin: 0;
-    font-size: 30px;
-    letter-spacing: -0.6px;
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -0.7px;
     color: var(--primary);
 }
 
@@ -24,7 +25,7 @@
     color: var(--accent);
     font-size: 13px;
     font-weight: 700;
-    padding: 5px 12px;
+    padding: 5px 13px;
     border-radius: var(--radius-full);
 }
 
@@ -45,7 +46,7 @@
     display: flex;
     align-items: center;
     gap: 20px;
-    padding: 18px 20px;
+    padding: 20px;
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
@@ -59,8 +60,8 @@
 }
 
 .cart-item-img-wrap {
-    width: 110px;
-    height: 110px;
+    width: 112px;
+    height: 112px;
     flex-shrink: 0;
     background: var(--bg);
     border: 1px solid var(--border);
@@ -104,7 +105,7 @@
 }
 
 .cart-item-price .current {
-    font-size: 16px;
+    font-size: 16.5px;
     font-weight: 700;
     color: var(--primary);
 }
@@ -173,7 +174,7 @@
     font-size: 13.5px;
     font-weight: 600;
     cursor: pointer;
-    padding: 5px 8px;
+    padding: 5px 9px;
     border-radius: var(--radius-sm);
     transition: background var(--transition);
 }
@@ -202,17 +203,18 @@
 /* Summary Box */
 .checkout-box {
     background: var(--surface);
-    padding: 26px;
+    padding: 28px;
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-sm);
     position: sticky;
-    top: 94px;
+    top: 96px;
 }
 
 .checkout-box h2 {
     margin: 0 0 18px;
     font-size: 20px;
+    font-weight: 800;
     color: var(--primary);
 }
 
@@ -241,7 +243,7 @@
 }
 
 .summary-total {
-    font-size: 18px;
+    font-size: 19px;
     font-weight: 800;
     color: var(--primary);
     margin-bottom: 14px;
@@ -259,8 +261,8 @@
 .checkout-btn,
 .empty-cart button {
     width: 100%;
-    padding: 13px 18px;
-    background: var(--primary);
+    padding: 13.5px 18px;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
     color: #ffffff;
     border: none;
     border-radius: var(--radius-md);
@@ -276,9 +278,9 @@
 
 .checkout-btn:hover,
 .empty-cart button:hover {
-    background: var(--accent);
+    background: linear-gradient(135deg, #e11d48 0%, #be123c 100%);
     transform: translateY(-1px);
-    box-shadow: var(--shadow-md);
+    box-shadow: 0 10px 24px var(--accent-glow);
 }
 
 .continue-shopping-btn {
@@ -328,7 +330,7 @@
     max-width: 480px;
     margin: 40px auto;
     text-align: center;
-    padding: 54px 28px;
+    padding: 56px 28px;
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);

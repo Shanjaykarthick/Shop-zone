@@ -1,13 +1,26 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import { FiMail, FiLock, FiUser, FiPhone, FiEye, FiEyeOff, FiLogOut, FiPackage } from 'react-icons/fi';
+import {
+    FiMail,
+    FiLock,
+    FiUser,
+    FiPhone,
+    FiEye,
+    FiEyeOff,
+    FiLogOut,
+    FiPackage,
+    FiShoppingBag,
+    FiTruck
+} from 'react-icons/fi';
 import { useAuth } from '../AuthContext';
+import { useCart } from '../CartContext';
 import API_BASE from '../config';
 import './Login.css';
 
 const Login = () => {
     const { user, token, isAuthenticated, login, register, logout } = useAuth();
+    const { showToast } = useCart();
     const navigate = useNavigate();
     const location = useLocation();
     const redirectTo = location.state?.from || '';
@@ -16,7 +29,6 @@ const Login = () => {
     const [showPassword, setShowPassword] = useState(false);
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState('');
-    const [success, setSuccess] = useState('');
 
     const [form, setForm] = useState({
         name: '',
@@ -46,13 +58,16 @@ const Login = () => {
     const switchMode = (nextMode) => {
         setMode(nextMode);
         setError('');
-        setSuccess('');
+    };
+
+    const handleLogout = () => {
+        logout();
+        showToast('Signed out successfully', 'info');
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError('');
-        setSuccess('');
 
         const email = form.email.trim();
         if (!email || !form.password) {
@@ -67,11 +82,11 @@ const Login = () => {
 
         if (mode === 'register') {
             if (!form.name.trim()) {
-                setError('Please enter your full name.');
+                setError('Please enter your name.');
                 return;
             }
             if (form.password.length < 6) {
-                setError('Password must be at least 6 characters long.');
+                setError('Password must be at least 6 characters.');
                 return;
             }
         }
@@ -80,24 +95,25 @@ const Login = () => {
             setSubmitting(true);
             if (mode === 'login') {
                 await login(email, form.password);
-                setSuccess('Welcome back! Signed in successfully.');
+                showToast('Welcome back! Logged in successfully.', 'success');
             } else {
                 await register({
                     name: form.name.trim(),
                     email,
                     password: form.password
                 });
-                setSuccess('Account created successfully!');
+                showToast('Account created successfully!', 'success');
             }
 
             if (redirectTo) {
                 navigate(redirectTo, { replace: true });
             }
         } catch (err) {
-            setError(
+            const msg =
                 err.response?.data?.message ||
-                (mode === 'login' ? 'Unable to sign in. Please try again.' : 'Unable to register. Please try again.')
-            );
+                (mode === 'login' ? 'Unable to sign in. Please try again.' : 'Unable to register. Please try again.');
+            setError(msg);
+            showToast(msg, 'error');
         } finally {
             setSubmitting(false);
         }
@@ -112,7 +128,7 @@ const Login = () => {
                             {user.name.trim().charAt(0).toUpperCase()}
                         </div>
                         <div>
-                            <h1>{user.name}</h1>
+                            <h1>Welcome, {user.name}</h1>
                             <p className="account-meta">
                                 <span><FiMail /> {user.email}</span>
                                 {user.phone && <span><FiPhone /> {user.phone}</span>}
@@ -120,15 +136,39 @@ const Login = () => {
                         </div>
                     </div>
 
-                    <button className="logout-btn" onClick={logout}>
+                    <button className="logout-btn" onClick={handleLogout}>
                         <FiLogOut /> Sign Out
                     </button>
+                </div>
+
+                <div className="account-quick-links">
+                    <Link to="/shop" className="quick-link-card">
+                        <FiShoppingBag />
+                        <div>
+                            <h3>Shop</h3>
+                            <p>Browse products</p>
+                        </div>
+                    </Link>
+                    <Link to="/cart" className="quick-link-card">
+                        <FiPackage />
+                        <div>
+                            <h3>Cart</h3>
+                            <p>View your bag</p>
+                        </div>
+                    </Link>
+                    <Link to="/track-order" className="quick-link-card">
+                        <FiTruck />
+                        <div>
+                            <h3>Track Order</h3>
+                            <p>Check status</p>
+                        </div>
+                    </Link>
                 </div>
 
                 <section className="account-orders-section">
                     <div className="orders-header">
                         <h2>My Orders</h2>
-                        <span className="orders-count">{orders.length}</span>
+                        <span className="orders-count">{orders.length} orders</span>
                     </div>
 
                     {ordersLoading ? (
@@ -137,16 +177,18 @@ const Login = () => {
                         <div className="orders-empty">
                             <FiPackage className="orders-empty-icon" />
                             <h3>No orders yet</h3>
+                            <p>Orders you place while signed in will appear here.</p>
                             <Link to="/shop" className="primary-cta-btn">Start Shopping</Link>
                         </div>
                     ) : (
                         <div className="orders-list">
                             {orders.map((order, index) => (
-                                <div className="order-history-card" key={order._id || index}>
+                                <div className="order-history-card" key={order.trackingId || order._id || index}>
                                     <div className="order-history-top">
-                                        <span className="order-date">
-                                            {new Date(order.createdAt).toLocaleDateString()}
-                                        </span>
+                                        <div>
+                                            <span className="order-id-label">Order ID</span>
+                                            <h3>{order.trackingId}</h3>
+                                        </div>
                                         <span className={`status-pill ${order.status === 'Delivered' ? 'is-delivered' : order.status === 'Cancelled' ? 'is-cancelled' : ''}`}>
                                             {order.status}
                                         </span>
@@ -163,10 +205,21 @@ const Login = () => {
 
                                     <div className="order-history-footer">
                                         <div className="order-history-meta">
+                                            <span>{new Date(order.createdAt).toLocaleDateString()}</span>
+                                            <span>•</span>
                                             <span>{order.paymentMethod}</span>
                                             <span>•</span>
                                             <strong>₹{order.totalAmount}</strong>
                                         </div>
+                                        <button
+                                            type="button"
+                                            className="track-mini-btn"
+                                            onClick={() => navigate('/track-order', {
+                                                state: { trackingId: order.trackingId }
+                                            })}
+                                        >
+                                            <FiTruck /> Track
+                                        </button>
                                     </div>
                                 </div>
                             ))}
@@ -181,6 +234,16 @@ const Login = () => {
         <div className="auth-page">
             <div className="auth-wrapper">
                 <div className="auth-form-panel">
+                    <div className="auth-brand-top">
+                        <span className="auth-badge">Shopping Zone</span>
+                        <h2>{mode === 'login' ? 'Welcome Back' : 'Create Account'}</h2>
+                        <p className="auth-subtitle">
+                            {mode === 'login'
+                                ? 'Login to manage your orders and cart.'
+                                : 'Register in seconds to get started.'}
+                        </p>
+                    </div>
+
                     <div className="auth-tabs" role="tablist">
                         <button
                             type="button"
@@ -202,16 +265,13 @@ const Login = () => {
                         </button>
                     </div>
 
-                    <h2>{mode === 'login' ? 'Login' : 'Register'}</h2>
-
                     {redirectTo && (
                         <div className="auth-info-banner">
-                            Sign in to continue to your order checkout.
+                            Please login to continue to checkout.
                         </div>
                     )}
 
                     {error && <div className="auth-alert error">{error}</div>}
-                    {success && <div className="auth-alert success">{success}</div>}
 
                     <form className="auth-form" onSubmit={handleSubmit} noValidate>
                         {mode === 'register' && (
